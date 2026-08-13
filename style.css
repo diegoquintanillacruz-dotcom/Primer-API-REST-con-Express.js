@@ -1,0 +1,465 @@
+/* Variables globales para los colores. Así si queremos cambiar un color, 
+   solo lo cambiamos aquí arriba y se actualiza en todo el sitio de golpe. */
+:root {
+    --primary-color: #1a365d;     /* Azul marino institucional (para botones y títulos) */
+    --primary-hover: #2a4365;     /* Azul un poco más claro para cuando pasas el mouse por encima */
+    --secondary-color: #2b6cb0;   /* Azul secundario (para badges y links) */
+    --bg-color: #f7fafc;          /* Un gris casi blanco para el fondo general */
+    --card-bg: #ffffff;           /* Blanco puro para las tarjetas y formularios */
+    --text-main: #2d3748;         /* Gris oscuro para que las letras no cansen la vista */
+    --text-muted: #718096;        /* Gris claro para subtítulos o textos secundarios */
+    --success: #38a169;           /* Verde para mensajes de éxito (como cuando ya votó) */
+    --border-color: #e2e8f0;      /* Gris muy suave para los bordes divisores e inputs */
+}
+
+/* Reset básico para que la página se vea igual en Chrome, Firefox, Safari, etc.
+   Quitamos márgenes, paddings por defecto y fijamos la tipografía del sistema. */
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; /* Evita que el padding sume tamaño extra al ancho total del elemento */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+}
+
+/* Color de fondo y color de texto por defecto para toda la página */
+body.bg-light { 
+    background-color: var(--bg-color); 
+    color: var(--text-main); 
+}
+
+/* =========================================
+   CLASES DE UTILIDAD (Reutilizables)
+   ========================================= */
+
+/* Para ocultar cosas de la pantalla al instante (como el formulario de registro al inicio) */
+.hidden { 
+    display: none !important; /* El !important asegura que ninguna otra regla CSS lo muestre */
+}
+
+/* Estilo base para todos los botones del sistema */
+.btn {
+    padding: 0.75rem 1.5rem; 
+    border: none; 
+    border-radius: 6px; 
+    cursor: pointer;
+    font-weight: 600; 
+    transition: background 0.3s; /* Hace que el cambio de color al pasar el mouse sea suave */
+    width: 100%; /* Por defecto ocupan todo el ancho de su contenedor */
+    font-size: 1rem;
+}
+
+/* Botón principal (Azul marino) */
+.btn-primary { 
+    background-color: var(--primary-color); 
+    color: white; 
+}
+
+/* Efecto hover para el botón principal */
+.btn-primary:hover { 
+    background-color: var(--primary-hover); 
+}
+
+/* Botón secundario (Azul medio) */
+.btn-secondary { 
+    background-color: var(--secondary-color); 
+    color: white; 
+}
+
+/* Botón transparente con borde blanco (lo usamos en el botón de "Cerrar sesión" de la navbar) */
+.btn-outline { 
+    background-color: transparent; 
+    border: 1px solid white; 
+    color: white; 
+    width: auto; /* Este no ocupa todo el ancho, se adapta a su texto */
+    padding: 0.5rem 1rem;
+}
+
+/* Efecto hover para el botón transparente (se pone un poco blanquecino de fondo) */
+.btn-outline:hover { 
+    background-color: rgba(255,255,255,0.1); 
+}
+
+/* =========================================
+   PANTALLA DE INICIO DE SESIÓN / REGISTRO (INDEX)
+   ========================================= */
+
+/* Contenedor que centra la tarjeta de login vertical y horizontalmente en toda la pantalla */
+.auth-container { 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    min-height: 100vh; 
+}
+
+/* La tarjeta blanca donde está el formulario */
+.auth-card { 
+    background: var(--card-bg); 
+    padding: 2.5rem; 
+    border-radius: 12px; 
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05); /* Sombra suave para darle profundidad */
+    width: 100%; 
+    max-width: 450px; /* Evita que se estire demasiado en pantallas de PC */
+}
+
+/* El logo o encabezado dentro de la tarjeta de autenticación */
+.brand { 
+    text-align: center; 
+    margin-bottom: 2rem; 
+    border-bottom: 2px solid var(--border-color); 
+    padding-bottom: 1rem; 
+}
+
+.brand h2 { 
+    color: var(--primary-color); 
+    font-size: 1.8rem; 
+}
+
+.brand p { 
+    color: var(--text-muted); 
+    font-size: 0.9rem; 
+}
+
+/* Espaciado para separar cada campo de texto (Label + Input) */
+.input-group { 
+    margin-bottom: 1.2rem; 
+}
+
+/* Estilo para las etiquetas de texto arriba de los inputs */
+.input-group label { 
+    display: block; 
+    margin-bottom: 0.5rem; 
+    font-weight: 500; 
+    color: var(--text-main); 
+    font-size: 0.95rem; 
+}
+
+/* Estilo general para cajas de texto y menús desplegables (selects) */
+.input-group input, .input-group select {
+    width: 100%; 
+    padding: 0.75rem; 
+    border: 1px solid var(--border-color); 
+    border-radius: 6px; 
+    font-size: 1rem; 
+    outline: none; 
+    transition: border 0.3s; /* Transición suave cuando el usuario hace clic */
+}
+
+/* Cuando el usuario hace clic en el input, el borde se pinta de azul */
+.input-group input:focus, .input-group select:focus { 
+    border-color: var(--secondary-color); 
+}
+
+/* Clase para ocultar el formulario de registro por defecto al cargar la página */
+form.hidden-form { 
+    display: none; 
+}
+
+/* Texto de abajo que dice "¿No tienes cuenta? Regístrate" */
+.toggle-text { 
+    text-align: center; 
+    margin-top: 1.5rem; 
+    font-size: 0.9rem; 
+    color: var(--text-muted); 
+}
+
+/* El enlace clickable para alternar entre pantallas */
+.toggle-text span { 
+    color: var(--secondary-color); 
+    cursor: pointer; 
+    font-weight: 600; 
+}
+
+.toggle-text span:hover { 
+    text-decoration: underline; /* Se subraya al pasar el mouse para que parezca link */
+}
+
+/* =========================================
+   PANTALLA PRINCIPAL (DASHBOARD)
+   ========================================= */
+
+/* Barra de navegación superior del dashboard */
+.navbar { 
+    background-color: var(--primary-color); 
+    color: white; 
+    padding: 1rem 5%; /* 5% de espacio a los lados para que no choque con los bordes de la pantalla */
+    display: flex; 
+    justify-content: space-between; /* Empuja el título a la izquierda y los datos a la derecha */
+    align-items: center; 
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+}
+
+.nav-brand { 
+    font-size: 1.2rem; 
+    font-weight: bold; 
+}
+
+/* Contenedor con la info del usuario dentro de la navbar */
+.user-info { 
+    display: flex; 
+    align-items: center; 
+    gap: 1rem; /* Separación entre el nombre, la etiqueta de rol y el botón de salir */
+}
+
+/* Pequeña etiqueta con esquinas redondeadas para el rol (VOTANTE / COMITE) */
+.badge { 
+    background-color: var(--secondary-color); 
+    padding: 0.3rem 0.8rem; 
+    border-radius: 20px; 
+    font-size: 0.8rem; 
+    font-weight: bold; 
+}
+
+/* Contenedor central del dashboard para centrar el contenido principal */
+.dashboard-container { 
+    max-width: 1000px; 
+    margin: 2rem auto; 
+    padding: 0 1rem; 
+}
+
+/* Estilo para las secciones de votación y del comité (Tarjetas grandes blancas) */
+.card { 
+    background: var(--card-bg); 
+    border-radius: 12px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+    padding: 2rem; 
+    margin-bottom: 2rem; 
+    border: 1px solid var(--border-color); 
+}
+
+/* Encabezado interno de cada sección */
+.card-header { 
+    margin-bottom: 1.5rem; 
+    border-bottom: 1px solid var(--border-color); 
+    padding-bottom: 1rem; 
+}
+
+.card-header h3 { 
+    color: var(--primary-color); 
+}
+
+.card-header p { 
+    color: var(--text-muted); 
+    margin-top: 0.5rem; 
+}
+
+/* =========================================
+   FORMULARIO DE REGISTRO DE PLANILLAS (GRID)
+   ========================================= */
+
+/* Usamos CSS Grid para ordenar el formulario de creación de planillas en 2 columnas */
+.grid-form { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; /* Dos columnas de igual tamaño */
+    gap: 1rem; 
+}
+
+/* Los campos largos (como el nombre de la planilla) se estiran para ocupar las 2 columnas */
+.full-width { 
+    grid-column: 1 / -1; 
+}
+
+/* =========================================
+   GRID DE MOSTRAR PLANILLAS PARA VOTAR
+   ========================================= */
+
+/* Grid responsivo para las tarjetas de planillas por las que votar */
+.planillas-grid { 
+    display: grid; 
+    /* El navegador mete tantas columnas de mínimo 300px como quepan en la pantalla */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+    gap: 1.5rem; 
+}
+
+/* Tarjeta individual de cada planilla */
+.planilla-card { 
+    border: 1px solid var(--border-color); 
+    border-radius: 8px; 
+    padding: 1.5rem; 
+    text-align: center; 
+    transition: transform 0.3s, box-shadow 0.3s; /* Animación suave al pasar el mouse */
+    background: #fff;
+}
+
+/* Efecto cuando pasas el mouse por encima de una planilla */
+.planilla-card:hover { 
+    transform: translateY(-5px); /* Se levanta un poco hacia arriba */
+    box-shadow: 0 10px 15px rgba(0,0,0,0.1); /* Su sombra se vuelve más pronunciada */
+    border-color: var(--secondary-color); /* El borde cambia a azul */
+}
+
+.planilla-card h4 { 
+    font-size: 1.2rem; 
+    color: var(--primary-color); 
+    margin-bottom: 1rem; 
+}
+
+/* Lista de candidatos (Presidente, Vicepresidente, etc.) */
+.planilla-card ul { 
+    list-style: none; /* Quitamos los puntitos de la lista */
+    text-align: left; /* Alineamos a la izquierda para que se lea ordenado */
+    margin-bottom: 1.5rem; 
+    color: var(--text-main); 
+    font-size: 0.95rem; 
+}
+
+.planilla-card ul li { 
+    margin-bottom: 0.5rem; 
+}
+
+/* Resaltamos el rol (Presidente:, etc.) poniéndolo en gris */
+.planilla-card ul li strong { 
+    color: var(--text-muted); 
+}
+
+/* =========================================
+   ALERTAS Y MENSAJES
+   ========================================= */
+
+/* Caja para mostrar mensajes (como "Ya registraste tu voto") */
+.alert { 
+    padding: 1rem; 
+    border-radius: 6px; 
+    margin-bottom: 1.5rem; 
+}
+
+/* Alerta verde de éxito */
+.alert.success { 
+    background-color: #f0fff4; 
+    color: var(--success); 
+    border: 1px solid #9ae6b4; 
+}
+
+/* Alerta informativa cuando la elección fue cerrada por el comité. */
+.alert.warning {
+    background-color: #fffaf0;
+    color: #9c4221;
+    border: 1px solid #fbd38d;
+}
+
+/* Paneles internos exclusivos para las herramientas del comité electoral. */
+.comite-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.comite-panel {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.25rem;
+    background: #fff;
+}
+
+.comite-panel h4 {
+    color: var(--primary-color);
+    margin-bottom: 0.6rem;
+}
+
+.comite-panel p {
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+}
+
+.btn-danger {
+    background-color: #c53030;
+    color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background-color: #9b2c2c;
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.results-note {
+    font-size: 0.85rem;
+}
+
+.results-summary {
+    color: var(--primary-color);
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.results-grid {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.result-card {
+    border-left: 4px solid var(--secondary-color);
+    background: var(--bg-color);
+    border-radius: 4px;
+    padding: 0.8rem;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--text-main);
+    font-size: 0.9rem;
+}
+
+.result-bar {
+    height: 8px;
+    margin-top: 0.6rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e2e8f0;
+}
+
+.result-bar-fill {
+    height: 100%;
+    background: var(--secondary-color);
+    transition: width 0.35s ease;
+}
+
+/* =========================================
+   BOTÓN DEL OJO PARA VER/OCULTAR CONTRASEÑA
+   ========================================= */
+
+/* Contenedor para meter el input y el ojo flotando en el mismo renglón */
+.password-wrapper {
+    position: relative; /* Clave para poder posicionar el botón de forma absoluta dentro */
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+/* Le damos espacio al input por la derecha para que el texto de la contraseña no choque con el ojo */
+.password-wrapper input {
+    padding-right: 3rem; 
+}
+
+/* Botón transparente donde vive el icono del ojito */
+.toggle-password {
+    position: absolute; /* Lo sacamos del flujo y lo colocamos flotando a la derecha */
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+/* Al pasar el mouse por encima del ojo, se pone un poco más oscuro */
+.toggle-password:hover {
+    color: var(--secondary-color);
+}
+
+/* Forzamos un tamaño fijo para el icono SVG del ojo */
+.toggle-password svg {
+    width: 20px;
+    height: 20px;
+}

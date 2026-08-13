@@ -1,0 +1,147 @@
+<!-- 1. DECLARACIÓN DEL DOCUMENTO: Le avisa al navegador que use el estándar moderno de HTML5 -->
+<!DOCTYPE html>
+
+<!-- 2. IDIOMA: Configura el idioma en español para evitar traducciones automáticas molestas -->
+<html lang="es">
+<head>
+    <!-- 3. CODIFICACIÓN: Evita que las tildes, eñes y caracteres especiales se rompan en la pantalla -->
+    <meta charset="UTF-8">
+    
+    <!-- 4. RESPONSIVE: Ajusta la pantalla automáticamente si se abre en celulares o tablets -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- 5. TÍTULO DE LA PESTAÑA: El nombre oficial que se muestra arriba en el navegador -->
+    <title>Sistema de Votaciones Estudiantiles</title>
+    
+    <!-- 6. HOJA DE ESTILOS: Enlaza este archivo con style.css para darle los colores y el diseño visual -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light">
+
+    <!-- 7. CONTENEDOR PRINCIPAL: Centra la tarjeta de login/registro en toda la mitad de la pantalla (gracias a Flexbox en CSS) -->
+    <div class="auth-container">
+        
+        <!-- 8. TARJETA FISICA (CARD): Cuadro blanco con sombras que contiene físicamente los formularios -->
+        <div class="auth-card">
+            
+            <!-- 9. LOGOTIPO/MARCA: Encabezado con el nombre de la escuela o el propósito del sistema electoral -->
+            <div class="brand">
+                <h2>Consejo Estudiantil</h2>
+                <p>Plataforma de Votaciones Electrónicas</p>
+            </div>
+
+            <!-- ==========================================
+                 FORMULARIO DE INICIO DE SESIÓN (LOGIN)
+                 ========================================== -->
+            <!-- Inicia con la clase 'active-form' para que sea el primer formulario que aparezca al cargar la web -->
+            <form id="loginForm" class="active-form">
+                <h3>Iniciar Sesión</h3>
+                
+                <!-- Campo para capturar el usuario o número de carnet del alumno/admin -->
+                <div class="input-group">
+                    <label for="loginCarnet">Usuario / Carnet</label>
+                    <input type="text" id="loginCarnet" required placeholder="Ej. 2026001 o ADMIN01">
+                </div>
+                
+                <!-- Campo para capturar la contraseña con opción de ver/ocultar mediante el ojo -->
+                <div class="input-group">
+                    <label for="loginPassword">Contraseña</label>
+                    
+                    <!-- password-wrapper: Permite en CSS colocar el botón del ojo flotando en el borde derecho del input -->
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" required placeholder="********">
+                        
+                        <!-- Botón del ojo: Llama a la función de JS para cambiar el input de password a text -->
+                        <!-- Es de tipo "button" para que al hacer click NO se envíe el formulario por error -->
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('loginPassword', this)">
+                            <!-- Dibujo vectorial SVG nativo que representa un ojito abierto -->
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Botón principal de submit para procesar los datos de inicio de sesión -->
+                <button type="submit" class="btn btn-primary">Ingresar</button>
+                
+                <!-- Texto de ayuda interactivo: Al darle click a 'Regístrate aquí' llama a toggleForms() en JS -->
+                <p class="toggle-text">¿No tienes cuenta? <span onclick="toggleForms()">Regístrate aquí</span></p>
+            </form>
+
+            <!-- ==========================================
+                 FORMULARIO DE REGISTRO DE USUARIOS
+                 ========================================== -->
+            <!-- Inicia con la clase 'hidden-form' para que esté oculto y no se encime en el diseño con el login -->
+            <form id="registerForm" class="hidden-form">
+                <h3>Registro de Usuario</h3>
+                
+                <!-- Campo para capturar el nombre completo del estudiante -->
+                <div class="input-group">
+                    <label for="regNombre">Nombre Completo</label>
+                    <input type="text" id="regNombre" required placeholder="Tu nombre completo">
+                </div>
+                
+                <!-- Campo para capturar su carnet o ID institucional -->
+                <div class="input-group">
+                    <label for="regCarnet">Usuario / Carnet</label>
+                    <input type="text" id="regCarnet" required placeholder="Tu número de identificación o código">
+                </div>
+                
+                <!-- Campo para capturar y crear una contraseña segura con su botón de ojo -->
+                <div class="input-group">
+                    <label for="regPassword">Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regPassword" required placeholder="Crea una contraseña segura">
+                        
+                        <!-- Botón del ojo para validar qué caracteres estás ingresando al registrarte -->
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regPassword', this)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Selector de rol (Votante o Comité). Al cambiar dispara toggleSecretCode() en JS -->
+                <div class="input-group">
+                    <label for="regRol">Tipo de Usuario</label>
+                    <select id="regRol" onchange="toggleSecretCode()" required>
+                        <option value="votante">Estudiante / Votante</option>
+                        <option value="comite">Miembro del Comité Electoral</option>
+                    </select>
+                </div>
+                
+                <!-- Campo del código de autorización (Inicia oculto con la clase 'hidden' en CSS) -->
+                <!-- Solo se volverá visible mediante JS si el usuario selecciona "Miembro del Comité" en el select de arriba -->
+                <div class="input-group hidden" id="secretCodeGroup">
+                    <label for="regSecretCode">Código de Autorización Institucional</label>
+                    <div class="password-wrapper">
+                        <!-- Es tipo password para ocultar la clave confidencial de personas detrás tuyo -->
+                        <input type="password" id="regSecretCode" placeholder="Código provisto por dirección">
+                        
+                        <!-- Botón del ojo exclusivo para el código secreto electoral -->
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regSecretCode', this)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Botón de submit para procesar y enviar la creación de la cuenta al backend -->
+                <button type="submit" class="btn btn-primary">Registrarse</button>
+                
+                <!-- Texto de ayuda interactivo que te regresa al inicio de sesión llamando a toggleForms() -->
+                <p class="toggle-text">¿Ya tienes cuenta? <span onclick="toggleForms()">Inicia sesión</span></p>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 10. JAVASCRIPT: Se inyecta al final del body para garantizar que todo el HTML/CSS cargue rápido antes que la lógica -->
+    <script src="script.js"></script>
+</body>
+</html>

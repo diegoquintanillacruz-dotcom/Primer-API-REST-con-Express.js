@@ -1,0 +1,121 @@
+<!-- 1. TIPO DE DOCUMENTO: Le dice al navegador que renderice la página usando HTML5 moderno -->
+<!DOCTYPE html>
+
+<!-- 2. IDIOMA: Ponemos la página en español para evitar que los navegadores saquen el aviso de traducir automáticamente -->
+<html lang="es">
+<head>
+    <!-- 3. CODIFICACIÓN: Para que las tildes, las eñes y los caracteres especiales no se rompan en pantalla -->
+    <meta charset="UTF-8">
+    
+    <!-- 4. RESPONSIVE: Hace que la app se adapte automáticamente al tamaño de pantallas de celulares o tablets -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- 5. PESTAÑA: El título de la aplicación que sale arriba en la pestaña del navegador -->
+    <title>Dashboard - Votaciones</title>
+    
+    <!-- 6. ESTILOS: Conectamos la interfaz con nuestro archivo CSS para heredar los colores y el diseño del sistema -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light dashboard-body">
+
+    <!-- 7. BARRA DE NAVEGACIÓN (NAVBAR): La barra superior azul que contiene la marca, el saludo y el botón de salir -->
+    <nav class="navbar">
+        <div class="nav-brand">Módulo de Votación</div>
+        
+        <!-- CONTENEDOR DE INFO: Muestra dinámicamente quién inició sesión y su rol actual -->
+        <div class="user-info">
+            <!-- span: Cajas de texto en línea. Javascript les cambiará el contenido de forma dinámica al cargar la página -->
+            <span id="userNameDisplay">Bienvenido, Usuario</span>
+            
+            <!-- badge: Etiqueta pequeña con bordes redondeados para destacar el rol actual (VOTANTE / COMITE) -->
+            <span id="userRoleBadge" class="badge">Rol</span>
+            
+            <!-- Botón para desconectarse. Llama a la función logout() en script.js que limpia el LocalStorage -->
+            <button onclick="logout()" class="btn btn-outline">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <!-- 8. CONTENEDOR PRINCIPAL: Aquí adentro vive todo el contenido del panel de control del usuario -->
+    <main class="dashboard-container">
+        
+        <!-- ALERTA DE VOTO REALIZADO: Inicia oculta con 'hidden'. Si el usuario ya votó, el JS le quitará esa clase para mostrarla en verde -->
+        <div id="votedAlert" class="alert success hidden">
+            <strong>¡Gracias por participar!</strong> Ya has emitido tu voto de forma exitosa. Tu voto es secreto e inalterable.
+        </div>
+
+        <!-- Se muestra al votante desde que entra cuando el comité ha cerrado la elección. -->
+        <div id="votingClosedAlert" class="alert warning hidden">
+            <strong>Las votaciones ya han sido cerradas.</strong> El comité electoral informará cuando sean reanudadas.
+        </div>
+
+        <!-- ==========================================
+             SECCIÓN DEL COMITÉ: REGISTRO DE PLANILLAS
+             ========================================== -->
+        <!-- Inicia oculta con 'hidden'. Solo el JS la mostrará si valida que el rol en el token es 'comite' (RBAC estricto) -->
+        <section id="comiteSection" class="card hidden section-mb">
+            <div class="card-header">
+                <h3>Registro de Planillas (Solo Comité)</h3>
+            </div>
+            
+            <!-- Formulario con clase grid-form para ordenar los inputs en dos columnas limpias usando CSS Grid -->
+            <form id="planillaForm" class="grid-form">
+                <!-- Cada input tiene su respectiva etiqueta y todos están marcados como 'required' para evitar campos vacíos en la BD -->
+                <div class="input-group"><label>Nombre Planilla</label><input type="text" id="pNombre" required></div>
+                <div class="input-group"><label>Presidente</label><input type="text" id="pPresidente" required></div>
+                <div class="input-group"><label>Vicepresidente</label><input type="text" id="pVice" required></div>
+                <div class="input-group"><label>Secretario</label><input type="text" id="pSecretario" required></div>
+                <div class="input-group"><label>Tesorero</label><input type="text" id="pTesorero" required></div>
+                
+                <!-- Este botón ocupa todo el ancho inferior del formulario gracias a la clase full-width -->
+                <div class="input-group full-width">
+                    <button type="submit" class="btn btn-secondary">Registrar Planilla</button>
+                </div>
+            </form>
+
+            <!-- Controles exclusivos del comité para abrir/cerrar la elección y observar el conteo. -->
+            <div class="comite-grid">
+                <div class="comite-panel">
+                    <h4>Control de votaciones</h4>
+                    <p id="votingStatusText">Consultando estado actual...</p>
+                    <button id="toggleVotingButton" type="button" onclick="cambiarEstadoVotacion()" class="btn btn-danger" disabled>
+                        Cargando...
+                    </button>
+                </div>
+
+                <div class="comite-panel">
+                    <h4>Resultados en tiempo real</h4>
+                    <p class="results-note">Se actualizan automáticamente cada 5 segundos.</p>
+                    <div id="resultsSummary" class="results-summary">Cargando resultados...</div>
+                    <div id="resultsContainer" class="results-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             SECCIÓN DE VOTACIÓN: MOSTRAR LAS OPCIONES
+             ========================================== -->
+        <!-- Solo los votantes pueden ver esta sección. También se oculta si ya votaron o la elección está cerrada. -->
+        <section id="votingSection" class="card">
+            <div class="card-header">
+                <h3>Planillas Postuladas</h3>
+                <p>Selecciona la planilla de tu preferencia. Recuerda que el voto es único.</p>
+            </div>
+            
+            <!-- Contenedor vacío donde Javascript inyectará las tarjetas de cada planilla dinámicamente con fetch() -->
+            <div id="planillasContainer" class="planillas-grid">
+                <p>Cargando planillas...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 9. SCRIPT EXTERNO: Cargamos el archivo script.js para controlar la lógica, peticiones y la validación de roles -->
+    <script src="script.js"></script>
+    
+    <!-- 10. SCRIPT INTERNO DE INICIALIZACIÓN -->
+    <script>
+        // Escuchamos el evento DOMContentLoaded (cuando todo el HTML está listo en el navegador)
+        // y disparamos checkDashboardAuth() para validar que la sesión esté activa antes de que el usuario vea nada.
+        document.addEventListener('DOMContentLoaded', checkDashboardAuth);
+    </script>
+</body>
+</html>
